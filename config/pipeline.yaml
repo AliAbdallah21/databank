@@ -1,0 +1,84 @@
+# ============================================================
+# DataBank Pipeline Configuration
+# ============================================================
+
+pipeline:
+  name: "DataBank"
+  version: "0.1.0"
+
+# --- Audio normalization settings ---
+audio:
+  sample_rate: 16000
+  channels: 1       # mono
+  bit_depth: 16
+  format: "wav"
+  # Loudness normalization target (EBU R128)
+  target_loudness_lufs: -23.0
+  # Files outside these bounds get flagged, not deleted
+  min_duration_sec: 0.5
+  max_duration_sec: 60.0
+  # Silence detection for segmentation
+  silence_threshold_db: -40
+  silence_min_gap_ms: 300
+
+# --- Segment splitting ---
+segments:
+  # Variable length — do NOT force fixed duration
+  min_duration_sec: 1.0
+  max_duration_sec: 15.0
+  # Split on sentence boundaries, not arbitrary time
+  split_on_silence: true
+  respect_sentence_boundary: true
+
+# --- Quality grading ---
+quality:
+  grade_a:
+    min_whisper_confidence: 0.85
+    min_snr_db: 15.0
+  grade_b:
+    min_whisper_confidence: 0.70
+    min_snr_db: 10.0
+  # Below grade_b = grade_c (needs manual review)
+
+# --- Dialect categories ---
+dialects:
+  - id: "egyptian"
+    label_ar: "مصري"
+  - id: "gulf"
+    label_ar: "خليجي"
+  - id: "levantine"
+    label_ar: "شامي"
+  - id: "maghrebi"
+    label_ar: "مغاربي"
+  - id: "msa"
+    label_ar: "فصحى"
+  - id: "mixed"
+    label_ar: "مختلط"
+
+# --- Emotion categories ---
+emotions:
+  - neutral
+  - happy
+  - angry
+  - sad
+  - excited
+  - sarcastic
+
+# --- Augmentation controls ---
+augmentation:
+  max_synthetic_ratio: 0.30   # synthetic < 30% of real
+  max_augmented_ratio: 0.50   # augmented < 50% of real
+  speed_stretch_range: [0.9, 1.1]
+  pitch_shift_semitones: [-2, 2]
+
+# --- Export formats ---
+export:
+  tts:
+    # matches Chatterbox expected format
+    audio_dir: "audio"
+    metadata_file: "metadata.csv"
+    columns: ["filename", "text", "speaker_id", "duration"]
+  stt:
+    format: "jsonl"
+  llm:
+    format: "jsonl"
